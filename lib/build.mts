@@ -202,8 +202,14 @@ export function createSandboxExecutor(root: string, game: string, port: string) 
       if (protectedFiles.has(target) || isInside(casesDir, target)) {
         return { output: `Error: refusing to overwrite verification oracle file: ${rel}`, verified: false };
       }
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, content, "utf8");
+      // The model picks the path, so a folder or a file in the way is its mistake to fix, not the end of the run.
+      try {
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, content, "utf8");
+      } catch(e) {
+        return { output: `Error: could not write ${rel}: ${(e as Error).message}`, verified: false };
+      }
+
       return { output: `Wrote ${Buffer.byteLength(content, "utf8")} bytes to ${path.relative(resolvedRoot, target)}`, verified: false };
     }
 

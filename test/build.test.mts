@@ -78,6 +78,12 @@ test("sandbox executor protects verification oracle and blocks path traversal", 
     // Allowed writes inside games/demo/
     const okWrite = exec("write_file", { path: "games/demo/GAME.md", content: "# demo\n" });
     assert.match(okWrite.output, /^Wrote \d+ bytes/);
+
+    // A path that cannot be written is the model's to fix, not a crash
+    for(const badPath of ["games/demo/ports/web", "games/demo/GAME.md/notes.md"]) {
+      const res = exec("write_file", { path: badPath, content: "x" });
+      assert.ok(res.output.startsWith(`Error: could not write ${badPath}: `), res.output);
+    }
   } finally {
     repo.cleanup();
   }
