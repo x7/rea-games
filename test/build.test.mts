@@ -66,6 +66,7 @@ test("sandbox executor protects verification oracle and blocks path traversal", 
     // Protected oracle files cannot be overwritten
     for (const protectedPath of [
       "games/demo/record.mjs",
+      "games/demo/record.mts",
       "games/demo/game.json",
       "games/demo/cases/basic.json",
       "games/demo/cases/fake.json",

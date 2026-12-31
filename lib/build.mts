@@ -144,10 +144,10 @@ export function createSandboxExecutor(root: string, game: string, port: string) 
   const origDir = path.resolve(resolvedRoot, "originals", game);
   const casesDir = path.resolve(gameDir, "cases");
   const specDoc = path.resolve(resolvedRoot, "docs", "game-md.md");
-  const protectedFiles = new Set([
-    path.resolve(gameDir, "record.mjs"),
-    path.resolve(gameDir, "game.json"),
-  ]);
+  // `npm run build` makes record.mjs from record.mts, so the source is as much the oracle as its output.
+  const recorder = loadGame(resolvedRoot, game).meta.record ?? "record.mjs";
+  const oracleFiles = ["game.json", "record.mjs", recorder, recorder.replace(/\.mjs$/, ".mts")];
+  const protectedFiles = new Set(oracleFiles.map((f) => path.resolve(gameDir, f)));
 
   return function execTool(name: string, rawArgs: Record<string, unknown>): { output: string; verified: boolean } {
     if (name === "inspect_game") {
