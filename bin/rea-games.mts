@@ -57,24 +57,7 @@ async function main() {
         if (rest[i] === "--port") i++;
         continue;
       }
-      if (cmd === "inspect") {
-    const asJson = rest.includes("--json");
-    const positional = rest.filter((a) => a !== "--json");
-    if (positional.length === 0 || positional[0] === "all") {
-      console.error(`usage: rea-games inspect <game> [--json]   (games: ${listGames(root).join(", ")})`);
-      process.exitCode = 2;
-      return;
-    }
-    if (positional.length > 1) {
-      console.error(`rea-games: inspect takes one game, got: ${positional.join(" ")}`);
-      process.exitCode = 2;
-      return;
-    }
-    const report = inspectGame(root, positional[0]);
-    console.log(asJson ? JSON.stringify(report, null, 2) : formatInspectReport(report));
-    return;
-  }
-  if (cmd === "build") {
+      if (cmd === "build") {
         if (rest[i] === "--dry-run" || rest[i] === "--mutate") continue;
         const eqIdx = rest[i].indexOf("=");
         const flagName = eqIdx >= 0 ? rest[i].slice(0, eqIdx) : rest[i];

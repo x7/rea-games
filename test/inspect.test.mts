@@ -34,6 +34,12 @@ test("CLI rea-games inspect validates arguments and outputs markdown and JSON", 
   assert.equal(noGame.status, 2);
   assert.match(noGame.stderr, /^usage: rea-games inspect <game>/);
 
+  for(const args of [["2048", "--jsn"], ["--jsn"]]) {
+    const badOpt = run("inspect", ...args);
+    assert.equal(badOpt.status, 2);
+    assert.equal(badOpt.stderr, 'rea-games: unknown option "--jsn"\n');
+  }
+
   const md = run("inspect", "2048");
   assert.equal(md.status, 0, md.stderr);
   assert.match(md.stdout, /# 2048: reverse-engineering dossier/);
