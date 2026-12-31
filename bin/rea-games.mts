@@ -37,6 +37,17 @@ const help = `rea-games: reverse-engineer a game's behavior, then check a rebuil
   rea-games --help, -h                  show this help, on its own or after any command
 `;
 
+// The value of `--flag value` or `--flag=value`, and the index of the last argument it used.
+function readVal(flag: string, arg: string, idx: number): [string, number] {
+  const inline = arg.startsWith(`${flag}=`);
+  const value = inline ? arg.slice(flag.length + 1) : rest[idx + 1];
+  if(!value || (!inline && value.startsWith("-"))) {
+    throw new Error(`${flag} needs a value`);
+  }
+
+  return [value, inline ? idx : idx + 1];
+}
+
 async function main() {
   if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") return console.log(help);
   if (cmd === "--version" || cmd === "-v") {
@@ -217,13 +228,6 @@ async function main() {
     let dryRun = false;
     let mutate = false;
 
-    const readVal = (flag: string, arg: string, idx: number): [string, number] => {
-      if (arg.includes("=")) return [arg.slice(arg.indexOf("=") + 1), idx];
-      const next = rest[idx + 1];
-      if (!next || next.startsWith("-")) throw new Error(`${flag} needs a value`);
-      return [next, idx + 1];
-    };
-
     try {
       for (let i = 0; i < rest.length; i++) {
         const a = rest[i];
@@ -289,12 +293,6 @@ async function main() {
     const positional: string[] = [];
     let port: string | undefined;
     let count: number | undefined;
-    const readVal = (flag: string, arg: string, idx: number): [string, number] => {
-      if (arg.includes("=")) return [arg.slice(arg.indexOf("=") + 1), idx];
-      const next = rest[idx + 1];
-      if (!next || next.startsWith("-")) throw new Error(`${flag} needs a value`);
-      return [next, idx + 1];
-    };
     try {
       for (let i = 0; i < rest.length; i++) {
         const a = rest[i];

@@ -209,6 +209,13 @@ test("CLI rea-games build handles usage, validation, and --dry-run on a shipped 
   assert.equal(badTurns.status, 2);
   assert.match(badTurns.stderr, /--max-turns must be a positive integer/);
 
+  for(const args of [["build", "--trajectory="], ["build", "--port="], ["mutate", "--port="]]) {
+    const [cmd, flag] = args;
+    const noValue = run(cmd, "2048", flag, ...(cmd === "build" ? ["--dry-run"] : []));
+    assert.equal(noValue.status, 2);
+    assert.equal(noValue.stderr, `${flag.slice(0, -1)} needs a value\n`);
+  }
+
   const badOpt = run("build", "2048", "--bogus");
   assert.equal(badOpt.status, 2);
   assert.match(badOpt.stderr, /unknown option "--bogus"/);
