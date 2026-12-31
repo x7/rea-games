@@ -237,6 +237,17 @@ export function buildSystemPrompt(game: string, port: string): string {
   ].join("\n");
 }
 
+// A tool call's arguments, or null when they are not a JSON object. Some servers send "" or "null" for none.
+function parseToolArgs(raw: string): Record<string, unknown> | null {
+  try {
+    const args = JSON.parse(raw || "{}") ?? {};
+
+    return typeof args === "object" && !Array.isArray(args) ? args : null;
+  } catch {
+    return null;
+  }
+}
+
 function normalizeEndpoint(baseUrl: string): string {
   const clean = baseUrl.replace(/\/+$/, "");
   return clean.endsWith("/chat/completions") ? clean : `${clean}/chat/completions`;
@@ -397,13 +408,10 @@ export async function runReaBuild(opts: BuildOptions): Promise<BuildResult> {
     }
 
     for (const tc of toolCalls) {
-      let parsedArgs: Record<string, unknown> = {};
-      try {
-        parsedArgs = JSON.parse(tc.function.arguments || "{}") as Record<string, unknown>;
-      } catch {
-        parsedArgs = {};
-      }
-      const { output, verified } = execTool(tc.function.name, parsedArgs);
+      const args = parseToolArgs(tc.function.arguments);
+      const { output, verified } = args
+        ? execTool(tc.function.name, args)
+        : { output: `Error: the arguments of ${tc.function.name} are not a JSON object, so nothing was run. If they were cut off, send less at once.`, verified: false };
       writeTraj({ turn, toolResult: tc.function.name, verified, outputPreview: output.slice(0, 600) });
       messages.push({
         role: "tool",

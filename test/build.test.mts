@@ -104,6 +104,36 @@ test("runReaBuild dry-run validates setup without requiring an API key", async (
   }
 });
 
+test("runReaBuild tells the model when tool arguments are cut off, and takes null as none", async () => {
+  const repo = makeTempRepo();
+  try {
+    const calls = [
+      { name: "write_file", arguments: '{"path":"games/demo/GAME.md","content":"# de' },
+      { name: "list_files", arguments: "null" },
+    ];
+    const replies: string[] = [];
+    await runReaBuild({
+      root: repo.dir,
+      game: "demo",
+      model: "re",
+      baseUrl: "https://example.invalid/v1",
+      apiKey: "test-key",
+      maxTurns: 2,
+      log: () => {},
+      fetchImpl: async (_url, init) => {
+        const { messages } = JSON.parse(String(init?.body));
+        replies.push(...messages.filter((m: {role: string}) => m.role === "tool").map((m: {content: string}) => m.content));
+        const tool_calls = calls.map((fn, i) => ({ id: `tc${i}`, type: "function", function: fn }));
+        return new Response(JSON.stringify({ choices: [{ finish_reason: "length", message: { role: "assistant", content: null, tool_calls } }] }));
+      },
+    });
+    assert.match(replies[0], /^Error: the arguments of write_file are not a JSON object/);
+    assert.match(replies[1], /^Error: list_files only allowed inside/);
+  } finally {
+    repo.cleanup();
+  }
+});
+
 test("runReaBuild iterates through diff, reasoning budget cliff, 503 retry, and stops on verify pass", async () => {
   const repo = makeTempRepo();
   try {
